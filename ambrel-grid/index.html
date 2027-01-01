@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ambrel Grid — Next-Generation Energy Networks</title>
+  <link rel="preload" href="fonts/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Geist-Medium.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Geist-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="track" aria-hidden="true"></div>
+
+  <div id="stage">
+    <canvas id="gl-canvas" aria-hidden="true"></canvas>
+
+    <!-- Fixed Navigation (92u tall) -->
+    <header id="nav">
+      <a href="#top" class="nav-logo" aria-label="Ambrel Grid">
+        <svg viewBox="0 0 28 22" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="ambrelGold" x1="0" y1="0" x2="28" y2="22" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f4d898"/>
+              <stop offset="100%" stop-color="#c8913f"/>
+            </linearGradient>
+          </defs>
+          <polygon points="4,20 10,2 14,2 8,20" fill="url(#ambrelGold)"/>
+          <polygon points="11,20 17,2 21,2 15,20" fill="url(#ambrelGold)"/>
+          <polygon points="18,20 24,2 28,2 22,20" fill="url(#ambrelGold)"/>
+        </svg>
+        <span>Ambrel Grid</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#product">Product</a>
+        <a href="#features">Features +</a>
+        <a href="#solutions">Solutions</a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+
+      <a href="#get-started" class="nav-cta">Get Started</a>
+    </header>
+
+    <!-- Moment 1: Hero -->
+    <section id="sec-hero" aria-label="Grid Intelligence">
+      <div class="eyebrow">
+        <span class="eyebrow-ring" aria-hidden="true"></span>
+        <span id="hero-eyebrow">GRID INTELLIGENCE</span>
+      </div>
+      <h1 class="heading">
+        <span class="heading-line" id="hero-l1">Next-Generation</span>
+        <span class="heading-line" id="hero-l2">Energy Networks</span>
+      </h1>
+      <p class="body-copy" id="hero-para">
+        A resilient platform for storage, routing and load balancing in real time. Plan, monitor and scale clean power without limits.
+      </p>
+      <div class="hero-actions">
+        <a href="#get-started" class="pill-white" id="hero-cta-primary">
+          <span>Get Started</span>
+          <span class="pill-disc" aria-hidden="true">+</span>
+        </a>
+        <a href="#demo" class="pill-dark" id="hero-cta-secondary">Request Demo</a>
+      </div>
+    </section>
+
+    <!-- Moment 2: Section B (About the Platform) -->
+    <section id="sec-b" aria-label="About the Platform">
+      <div class="eyebrow">
+        <span class="eyebrow-ring" aria-hidden="true"></span>
+        <span id="b-eyebrow">ABOUT THE PLATFORM</span>
+      </div>
+      <h2 class="heading">
+        <span class="heading-line" id="b-l1">One Platform.</span>
+        <span class="heading-line" id="b-l2">Endless Energy Possibilities.</span>
+      </h2>
+      <p class="body-copy" id="b-para">
+        We unify generation, storage and demand into a single solution — so you can focus on growth, not maintaining the grid.
+      </p>
+    </section>
+
+    <!-- Moment 3: Section C (The Solution) -->
+    <section id="sec-c" aria-label="The Solution">
+      <div class="eyebrow">
+        <span class="eyebrow-ring" aria-hidden="true"></span>
+        <span id="c-eyebrow">THE SOLUTION</span>
+      </div>
+      <h2 class="heading">
+        <span class="heading-line" id="c-l1">The Future of Clean Power</span>
+        <span class="heading-line" id="c-l2">Starts Here</span>
+      </h2>
+    </section>
+
+    <!-- Moment 4: Product Dashboard -->
+    <section id="sec-dashboard" aria-label="Ambrel Grid Operations Dashboard">
+      <div id="dashboard-card">
+        <aside class="dash-sidebar" aria-label="Dashboard Navigation">
+          <div class="dash-nav-item active">Dashboard</div>
+          <div class="dash-nav-item">Generation</div>
+          <div class="dash-nav-item">Storage</div>
+          <div class="dash-nav-item">Transmission</div>
+          <div class="dash-nav-item">Settings</div>
+        </aside>
+
+        <div class="dash-main">
+          <div class="dash-top-row">
+            <div class="dash-kpi-grid">
+              <div class="kpi-box">
+                <div class="kpi-label">Total Output</div>
+                <div class="kpi-val">19,270 MWh</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Stored</div>
+                <div class="kpi-val">284 MWh</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Peak Load</div>
+                <div class="kpi-val">1,140 MW</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Credits</div>
+                <div class="kpi-val">12.45K</div>
+              </div>
+            </div>
+
+            <div class="dash-chips">
+              <span class="status-chip">97%</span>
+              <span class="status-chip">Operations</span>
+            </div>
+          </div>
+
+          <div class="payout-bar">
+            <div>
+              <span class="kpi-label" style="margin:0;">Upcoming Payout</span>
+              <span class="payout-amount">$5,343.00</span>
+            </div>
+            <a href="#payout" class="payout-btn">Request Payment &rarr;</a>
+          </div>
+
+          <div class="dash-mid-grid">
+            <div class="dash-card">
+              <h3 class="dash-card-title">Output</h3>
+              <div class="bar-chart" role="img" aria-label="Output bar chart from Apr 12 to Apr 17">
+                <div class="bar-col">
+                  <div class="bar-3d" style="height:86%;"></div>
+                  <span class="bar-label">Apr 12</span>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-3d" style="height:58%;"></div>
+                  <span class="bar-label">Apr 13</span>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-3d" style="height:36%;"></div>
+                  <span class="bar-label">Apr 15</span>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-3d" style="height:24%;"></div>
+                  <span class="bar-label">Apr 16</span>
+                </div>
+                <div class="bar-col">
+                  <div class="bar-3d" style="height:14%;"></div>
+                  <span class="bar-label">Apr 17</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="dash-card">
+              <h3 class="dash-card-title">Latest News</h3>
+              <div class="news-list">
+                <div class="news-item">
+                  <strong>Substation B4 automated dispatch live</strong>
+                  <span>Load balancing latency reduced by 41% across regional feeders.</span>
+                </div>
+                <div class="news-item">
+                  <strong>Q2 clean-energy credit settlement open</strong>
+                  <span>Verified solar &amp; battery reserves eligible for automated payout.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="dash-card-title">Renewable Opportunities</h3>
+            <div class="opp-grid">
+              <div class="opp-tile">
+                <strong>Wind Park</strong>
+                <span>12.5 MW</span>
+              </div>
+              <div class="opp-tile">
+                <strong>Solar Park</strong>
+                <span>24.0 MW</span>
+              </div>
+              <div class="opp-tile">
+                <strong>Hydro Unit</strong>
+                <span>18.0 MW</span>
+              </div>
+              <div class="opp-tile">
+                <strong>Battery Hub</strong>
+                <span>40.0 MWh</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
