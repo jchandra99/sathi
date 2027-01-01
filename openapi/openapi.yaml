@@ -1,0 +1,171 @@
+openapi: 3.1.0
+info:
+  title: SECOND INNINGS RETIREES 2.0 (SATHI) API
+  version: 1.0.0-stage9
+  description: >
+    Complete REST API specification covering Stages 1–8: Platform Foundation,
+    UX Optimistic Endpoints, Security/Auth/OTP/RBAC/Consent, Webhooks & Probes,
+    Observability/RUM/SSE, Family Care Circle, Retiree Talent Marketplace, and Sathi AI.
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Local Docker Compose Nginx
+  - url: http://localhost:8000/api/v1
+    description: Local Artisan serve
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: SHA-256 hashed expiring Bearer token issued by /auth/register, /auth/login, or /auth/otp/verify.
+  schemas:
+    ApiSuccessEnvelope:
+      type: object
+      required: [data, meta, request_id]
+      properties:
+        data: {}
+        meta:
+          type: object
+        request_id:
+          type: string
+    ApiErrorEnvelope:
+      type: object
+      required: [error, request_id]
+      properties:
+        error:
+          type: object
+          required: [code, message, field_errors]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            field_errors: { type: object }
+        request_id:
+          type: string
+paths:
+  /health:
+    get: { summary: Full service health check, responses: { "200": { description: Healthy }, "503": { description: Degraded } } }
+  /health/live:
+    get: { summary: Load-balancer liveness probe (stateless), responses: { "200": { description: Alive } } }
+  /health/ready:
+    get: { summary: Load-balancer readiness probe (DB + cache), responses: { "200": { description: Ready }, "503": { description: Not ready } } }
+  /meta/categories:
+    get: { summary: Cached reference categories (Hindi/English), responses: { "200": { description: Categories list } } }
+  /dashboard/summary:
+    get: { summary: Cached senior dashboard summary, responses: { "200": { description: Summary payload } } }
+  /catalog/items:
+    get: { summary: Cursor/offset paginated searchable catalog, responses: { "200": { description: Paginated items } } }
+  /media/preview:
+    post: { summary: Idempotent image upload queued for WebP/AVIF optimization, responses: { "202": { description: Queued }, "422": { description: Validation error } } }
+  /media/{id}:
+    get: { summary: Inspect media asset optimization status and variants, responses: { "200": { description: Asset }, "404": { description: Not found } } }
+  /rum/events:
+    post: { summary: Anonymized Real User Monitoring (RUM) beacon, responses: { "202": { description: Accepted } } }
+  /webhooks/{provider}:
+    post: { summary: HMAC-SHA256 verified idempotent external webhook receiver, responses: { "202": { description: Accepted }, "401": { description: Invalid signature or stale timestamp } } }
+
+  /auth/register:
+    post: { summary: Register account (Argon2id password hash, senior_member role), responses: { "201": { description: Created } } }
+  /auth/login:
+    post: { summary: Email/password login (rate-limited), responses: { "200": { description: Token issued }, "401": { description: Invalid credentials }, "429": { description: Rate limited } } }
+  /auth/otp/request:
+    post: { summary: Request 6-digit mobile OTP (HMAC-stored, rate-limited), responses: { "202": { description: Sent } } }
+  /auth/otp/verify:
+    post: { summary: Verify OTP and issue Bearer token, responses: { "200": { description: Token issued }, "401": { description: Invalid/expired/locked } } }
+  /auth/logout:
+    post: { summary: Revoke current Bearer token, security: [{ BearerAuth: [] }], responses: { "200": { description: Logged out } } }
+  /auth/logout-all:
+    post: { summary: Remote session revocation for all devices, security: [{ BearerAuth: [] }], responses: { "200": { description: All sessions revoked } } }
+  /me:
+    get: { summary: Current user profile, roles, and privacy defaults, security: [{ BearerAuth: [] }], responses: { "200": { description: Profile } } }
+  /me/export:
+    get: { summary: Authenticated personal data export, security: [{ BearerAuth: [] }], responses: { "200": { description: Export JSON } } }
+  /me/deletion-request:
+    post: { summary: Request account deletion and revoke all active sessions, security: [{ BearerAuth: [] }], responses: { "202": { description: Deletion requested } } }
+  /consents:
+    get: { summary: List user consent records with append-only event history, security: [{ BearerAuth: [] }], responses: { "200": { description: Consents } } }
+    post: { summary: Record explicit granular consent, security: [{ BearerAuth: [] }], responses: { "201": { description: Granted } } }
+  /consents/{id}/revoke:
+    post: { summary: Revoke consent immediately (append-only event), security: [{ BearerAuth: [] }], responses: { "200": { description: Revoked } } }
+
+  /ux/reminders:
+    get: { summary: List user reminders, responses: { "200": { description: Reminders } } }
+    post: { summary: Create reminder, responses: { "201": { description: Created } } }
+  /ux/reminders/{id}/toggle:
+    patch: { summary: Optimistic reminder toggle with version concurrency guard, responses: { "200": { description: Toggled }, "409": { description: Version conflict } } }
+  /ux/favourites:
+    get: { summary: List favourite catalog IDs, responses: { "200": { description: Favourite IDs } } }
+  /ux/favourites/{catalogItemId}/toggle:
+    post: { summary: Toggle favourite catalog item, responses: { "200": { description: Toggled } } }
+
+  /family/circles:
+    get: { summary: List owned and joined family circles, security: [{ BearerAuth: [] }], responses: { "200": { description: Circles } } }
+    post: { summary: Create family circle owned by senior, security: [{ BearerAuth: [] }], responses: { "201": { description: Created } } }
+  /family/circles/{id}:
+    get: { summary: Inspect circle (scoped by ownership or active membership), security: [{ BearerAuth: [] }], responses: { "200": { description: Circle }, "403": { description: Forbidden } } }
+  /family/circles/{id}/access-log:
+    get: { summary: Senior-only audit log of circle access & consent changes, security: [{ BearerAuth: [] }], responses: { "200": { description: Access log } } }
+  /family/circles/{circleId}/invitations:
+    post: { summary: Send expiring SHA-256 family invitation (blocks private scopes), security: [{ BearerAuth: [] }], responses: { "201": { description: Invited }, "422": { description: Private scope forbidden } } }
+  /family/invitations/accept:
+    post: { summary: Accept invitation via token, security: [{ BearerAuth: [] }], responses: { "200": { description: Accepted } } }
+  /family/permissions/{grantId}/revoke:
+    post: { summary: Instantly revoke a family permission scope, security: [{ BearerAuth: [] }], responses: { "200": { description: Revoked } } }
+  /family/circles/{circleId}/check-ins:
+    get: { summary: Read check-ins (requires check_in_status scope), security: [{ BearerAuth: [] }], responses: { "200": { description: Check-ins }, "403": { description: Scope denied } } }
+    post: { summary: Senior posts well-being check-in, security: [{ BearerAuth: [] }], responses: { "201": { description: Created } } }
+  /family/circles/{circleId}/tasks:
+    get: { summary: List shared tasks (requires shared_tasks scope), security: [{ BearerAuth: [] }], responses: { "200": { description: Tasks } } }
+    post: { summary: Create offline-idempotent shared task, security: [{ BearerAuth: [] }], responses: { "201": { description: Created } } }
+  /family/circles/{circleId}/sos:
+    post: { summary: Senior triggers family SOS (always includes 112 disclaimer), security: [{ BearerAuth: [] }], responses: { "201": { description: Triggered } } }
+  /family/circles/{circleId}/sos/{sosId}/acknowledge:
+    post: { summary: Acknowledge SOS (requires emergency_alerts scope), security: [{ BearerAuth: [] }], responses: { "200": { description: Acknowledged } } }
+
+  /marketplace/listings:
+    get: { summary: Public cached cursor-paginated marketplace listings, responses: { "200": { description: Listings } } }
+    post: { summary: Publish marketplace listing (restricted categories require verified expert), security: [{ BearerAuth: [] }], responses: { "201": { description: Published }, "403": { description: Verification required } } }
+  /marketplace/experts/profile:
+    post: { summary: Create or update retiree expert profile, security: [{ BearerAuth: [] }], responses: { "201": { description: Saved } } }
+  /marketplace/experts/verification:
+    post: { summary: Submit expert profile for verification, security: [{ BearerAuth: [] }], responses: { "200": { description: Pending } } }
+  /marketplace/experts/ledger:
+    get: { summary: View append-only payout ledger and net balance in paise, security: [{ BearerAuth: [] }], responses: { "200": { description: Ledger } } }
+  /marketplace/bookings:
+    post: { summary: Create idempotent booking, security: [{ BearerAuth: [] }], responses: { "201": { description: Created } } }
+  /marketplace/bookings/{bookingId}/checkout:
+    post: { summary: Create idempotent payment order, security: [{ BearerAuth: [] }], responses: { "201": { description: Order created } } }
+  /marketplace/payments/confirm-webhook:
+    post: { summary: Server-verified HMAC payment capture webhook (append-only ledger), responses: { "200": { description: Confirmed } } }
+  /marketplace/bookings/{bookingId}/reviews:
+    post: { summary: Submit verified review after booking completion, security: [{ BearerAuth: [] }], responses: { "201": { description: Created } } }
+  /marketplace/bookings/{bookingId}/disputes:
+    post: { summary: Open booking dispute, security: [{ BearerAuth: [] }], responses: { "201": { description: Opened } } }
+
+  /ai/sessions:
+    get: { summary: List owner-isolated Sathi AI conversations, security: [{ BearerAuth: [] }], responses: { "200": { description: Sessions } } }
+    post: { summary: Start Sathi AI conversation, security: [{ BearerAuth: [] }], responses: { "201": { description: Created } } }
+  /ai/sessions/{id}/messages:
+    post: { summary: Send message to Sathi AI (safety guard, curated citations, quota), security: [{ BearerAuth: [] }], responses: { "201": { description: Reply }, "429": { description: Quota or rate limit } } }
+  /ai/sessions/{id}/stream:
+    post: { summary: Progressive SSE streaming Sathi AI reply, security: [{ BearerAuth: [] }], responses: { "200": { description: SSE stream } } }
+  /ai/actions/{id}/confirm:
+    post: { summary: Confirm human-in-the-loop AI tool action (e.g. create reminder), security: [{ BearerAuth: [] }], responses: { "200": { description: Executed } } }
+  /journals:
+    get: { summary: List private senior journal entries, security: [{ BearerAuth: [] }], responses: { "200": { description: Entries } } }
+    post: { summary: Create private senior journal entry, security: [{ BearerAuth: [] }], responses: { "201": { description: Created } } }
+
+  /admin/audit:
+    get: { summary: Cursor-paginated immutable audit logs (RBAC), security: [{ BearerAuth: [] }], responses: { "200": { description: Audit logs } } }
+  /admin/scalability/status:
+    get: { summary: Outbox, webhook, and circuit-breaker status (RBAC), security: [{ BearerAuth: [] }], responses: { "200": { description: Status } } }
+  /admin/observability/metrics:
+    get: { summary: API p50/p95/p99 latency, RUM aggregates, and SLOs (RBAC), security: [{ BearerAuth: [] }], responses: { "200": { description: Metrics } } }
+  /admin/marketplace/experts/{expertProfileId}/verify:
+    post: { summary: Approve/reject/suspend expert verification (verification_officer), security: [{ BearerAuth: [] }], responses: { "200": { description: Updated } } }
+  /admin/marketplace/disputes/{disputeId}/resolve:
+    post: { summary: Resolve marketplace dispute (marketplace_moderator), security: [{ BearerAuth: [] }], responses: { "200": { description: Resolved } } }
+  /admin/marketplace/bookings/{bookingId}/refund:
+    post: { summary: Issue append-only refund ledger entry (finance_operator), security: [{ BearerAuth: [] }], responses: { "200": { description: Refunded } } }
+  /admin/ai/knowledge:
+    post: { summary: Create curated knowledge source (ai_knowledge_editor), security: [{ BearerAuth: [] }], responses: { "201": { description: Created } } }
+  /admin/ai/knowledge/{id}/approve:
+    post: { summary: Approve curated knowledge source for AI retrieval, security: [{ BearerAuth: [] }], responses: { "200": { description: Approved } } }
